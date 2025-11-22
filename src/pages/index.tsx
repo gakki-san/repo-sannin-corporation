@@ -1,7 +1,21 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { client } from "../../libs/client";
 
-export default function Home() {
+type Corporation = {
+  id: string;
+  corporation: string;
+  body: string;
+};
+
+type Props = {
+  contents: Corporation[];
+  totalCount: number;
+  offset: number;
+  limit: number;
+};
+
+export default function Home({ contents }: Props) {
   return (
     <>
       <div className="mx-23 mt-6">
@@ -30,13 +44,29 @@ export default function Home() {
           </div>
           <div className="mt-6 h-[1px] bg-black" />
           <div className="mt-6 flex flex-col gap-5">
-            <div className="bg-white p-6">企業名</div>
-            <div className="bg-white p-6">企業名</div>
-            <div className="bg-white p-6">企業名</div>
-            <div className="bg-white p-6">企業名</div>
+            {contents.map((item) => {
+              return (
+                <div key={item.id} className="bg-white p-6">
+                  {item.corporation}
+                  <div
+                    className="prose max-w-none"
+                    dangerouslySetInnerHTML={{ __html: item.body }}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
     </>
   );
 }
+
+export const getStaticProps = async () => {
+  const data = await client.get({
+    endpoint: "corporation-blogs",
+  });
+  console.log(data);
+
+  return { props: data };
+};
