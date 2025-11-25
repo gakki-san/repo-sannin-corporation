@@ -1,12 +1,21 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { client } from "../../libs/client";
+import parse from "html-react-parser";
+import Image from "next/image";
+import Link from "next/link";
 
-type Corporation = {
+export type Corporation = {
   id: string;
   corporation: string;
   body: string;
+  city: string;
+  stack: Stack[];
+  industry: string;
+  image: { url: string };
 };
+
+type Stack = { id: string; stack: string };
 
 type Props = {
   contents: Corporation[];
@@ -45,14 +54,43 @@ export default function Home({ contents }: Props) {
           <div className="mt-6 h-[1px] bg-black" />
           <div className="mt-6 flex flex-col gap-5">
             {contents.map((item) => {
+              console.log(item);
               return (
-                <div key={item.id} className="bg-white p-6">
-                  {item.corporation}
-                  <div
-                    className="prose max-w-none"
-                    dangerouslySetInnerHTML={{ __html: item.body }}
-                  />
-                </div>
+                <Link
+                  href={`/blog/articles/${item.id}`}
+                  key={item.id}
+                  className="bg-white p-6"
+                >
+                  <div className="text-black-primary flex justify-between gap-12 space-x-1 text-2xl font-bold">
+                    <div>{item.corporation}</div>
+                    <div className="flex gap-5 text-xs text-white">
+                      {item.stack.map((stack) => (
+                        <span
+                          className="bg-orange-primary rounded-sm px-5 py-2"
+                          key={stack.id}
+                        >
+                          {stack.stack}
+                        </span>
+                      ))}
+                      <span className="bg-green-secondary rounded-sm px-5 py-2">
+                        {item.city}
+                      </span>
+                      <span className="bg-green-primary rounded-sm px-5 py-2">
+                        {item.industry}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-5 flex max-w-none gap-12">
+                    <Image
+                      src={item.image.url}
+                      className="h-[100px] w-[150px]"
+                      width="150"
+                      height="100"
+                      alt="dummy画像"
+                    />
+                    <div className="text">{parse(item.body)}</div>
+                  </div>
+                </Link>
               );
             })}
           </div>
